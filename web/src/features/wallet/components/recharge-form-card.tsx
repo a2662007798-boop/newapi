@@ -16,7 +16,14 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Gift, ExternalLink, Loader2, Receipt, WalletCards } from 'lucide-react'
+import {
+  ExternalLink,
+  Gift,
+  Loader2,
+  Receipt,
+  Store,
+  WalletCards,
+} from 'lucide-react'
 import { useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 
@@ -25,6 +32,13 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
 import { IconBadge } from '@/components/ui/icon-badge'
 import { Input } from '@/components/ui/input'
+import {
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemTitle,
+} from '@/components/ui/item'
 import { Label } from '@/components/ui/label'
 import { Skeleton } from '@/components/ui/skeleton'
 import { TitledCard } from '@/components/ui/titled-card'
@@ -137,6 +151,11 @@ export function RechargeFormCard({
   const minTopup = getLowestTopupAmount(topupInfo)
   const waffoMin = getPaymentMinimum(topupInfo, { type: PAYMENT_TYPES.WAFFO })
   const redemptionEnabled = topupInfo?.enable_redemption !== false
+  const normalizedTopupLink = topupLink?.trim() || ''
+  const cardDescription =
+    !hasAnyTopup && redemptionEnabled
+      ? t('Add funds using a redemption code')
+      : t('Choose an amount and payment method')
 
   if (loading) {
     return (
@@ -192,7 +211,7 @@ export function RechargeFormCard({
   return (
     <TitledCard
       title={t('Add Funds')}
-      description={t('Choose an amount and payment method')}
+      description={cardDescription}
       icon={<WalletCards className='h-4 w-4' />}
       iconTone='success'
       disableHoverEffect
@@ -500,53 +519,81 @@ export function RechargeFormCard({
       {redemptionEnabled ? (
         <div
           className={cn(
-            'space-y-2.5 sm:space-y-3',
+            'space-y-4 sm:space-y-5',
             hasAnyTopup && 'border-t pt-4 sm:pt-6'
           )}
         >
-          <div className='flex items-center gap-2'>
-            <IconBadge tone='warning' size='xs'>
-              <Gift />
-            </IconBadge>
-            <Label
-              htmlFor='redemption-code'
-              className='text-muted-foreground text-xs font-medium tracking-wider uppercase'
-            >
-              {t('Have a Code?')}
-            </Label>
-          </div>
-          <div className='grid grid-cols-[minmax(0,1fr)_auto] gap-2'>
-            <Input
-              id='redemption-code'
-              value={redemptionCode}
-              onChange={(e) => onRedemptionCodeChange(e.target.value)}
-              placeholder={t('Enter your redemption code')}
-              className='h-9 min-w-0'
-            />
-            <Button
-              onClick={onRedeem}
-              disabled={redeeming}
+          {normalizedTopupLink && (
+            <Item
               variant='outline'
-              className='h-9 px-4'
+              className='bg-muted/30 flex-col items-stretch justify-between gap-3 p-3.5 sm:flex-row sm:flex-nowrap sm:items-center sm:p-4'
             >
-              {redeeming && <Loader2 className='mr-2 h-4 w-4 animate-spin' />}
-              {t('Redeem')}
-            </Button>
-          </div>
-          {topupLink && (
-            <p className='text-muted-foreground text-xs'>
-              {t('Need a redemption code?')}{' '}
-              <a
-                href={topupLink}
-                target='_blank'
-                rel='noopener noreferrer'
-                className='inline-flex items-center gap-1 underline-offset-4 hover:underline'
-              >
-                {t('Purchase a redemption code here')}
-                <ExternalLink className='h-3 w-3' />
-              </a>
-            </p>
+              <div className='flex min-w-0 items-start gap-3 sm:items-center'>
+                <IconBadge tone='primary' size='md'>
+                  <Store />
+                </IconBadge>
+                <ItemContent className='min-w-0 gap-0.5'>
+                  <ItemTitle className='line-clamp-none'>
+                    {t('Need a redemption code?')}
+                  </ItemTitle>
+                  <ItemDescription className='line-clamp-none text-xs'>
+                    {t(
+                      'Buy a redemption code in the shop, then redeem it in the box below.'
+                    )}
+                  </ItemDescription>
+                </ItemContent>
+              </div>
+              <ItemActions className='w-full shrink-0 sm:w-auto'>
+                <Button
+                  role='link'
+                  nativeButton={false}
+                  size='lg'
+                  className='w-full px-4 sm:w-auto'
+                  render={
+                    <a
+                      href={normalizedTopupLink}
+                      target='_blank'
+                      rel='noopener noreferrer'
+                    />
+                  }
+                >
+                  {t('Go to Shop to Buy Code')}
+                  <ExternalLink data-icon='inline-end' aria-hidden='true' />
+                </Button>
+              </ItemActions>
+            </Item>
           )}
+          <div className='space-y-2.5 sm:space-y-3'>
+            <div className='flex items-center gap-2'>
+              <IconBadge tone='warning' size='xs'>
+                <Gift />
+              </IconBadge>
+              <Label
+                htmlFor='redemption-code'
+                className='text-muted-foreground text-xs font-medium tracking-wider uppercase'
+              >
+                {t('Have a Code?')}
+              </Label>
+            </div>
+            <div className='grid grid-cols-[minmax(0,1fr)_auto] gap-2'>
+              <Input
+                id='redemption-code'
+                value={redemptionCode}
+                onChange={(e) => onRedemptionCodeChange(e.target.value)}
+                placeholder={t('Enter your redemption code')}
+                className='h-9 min-w-0'
+              />
+              <Button
+                onClick={onRedeem}
+                disabled={redeeming}
+                variant='outline'
+                className='h-9 px-4'
+              >
+                {redeeming && <Loader2 className='mr-2 h-4 w-4 animate-spin' />}
+                {t('Redeem')}
+              </Button>
+            </div>
+          </div>
         </div>
       ) : (
         <Alert className='border-t'>
